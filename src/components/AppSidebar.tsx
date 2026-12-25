@@ -9,7 +9,7 @@ import {
   Wallet,
   BarChart3,
   Settings,
-  Sparkle,
+  Bot,
   Receipt,
   Boxes,
   History,
@@ -37,7 +37,7 @@ type Item = { title: string; url: string; icon: typeof Fish };
 const UTAMA: Item[] = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Analisis Profit", url: "/analisis", icon: TrendingUp },
-  { title: "Tanya AI", url: "/ai", icon: Sparkle },
+  { title: "Tanya AI", url: "/ai", icon: Bot },
 ];
 
 const TRANSAKSI: Item[] = [

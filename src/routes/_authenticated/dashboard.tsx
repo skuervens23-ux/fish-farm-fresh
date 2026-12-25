@@ -6,14 +6,12 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { ShoppingCart, TrendingUp, Sparkle } from "lucide-react";
+import { ShoppingCart, TrendingUp, Bot } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { AlurLaba } from "@/components/AlurLaba";
 import { RincianAngka } from "@/components/RincianAngka";
@@ -65,32 +63,37 @@ export function Metrik({
   label,
   nilai,
   sub,
-  aksen = "bg-primary",
   nilaiCls,
 }: {
   label: string;
   nilai: string;
   sub?: string;
-  aksen?: string;
   nilaiCls?: string;
 }) {
   return (
-    <div className="surface-card relative overflow-hidden rounded-xl p-3.5">
-      <span className={`absolute inset-y-0 left-0 w-[3px] ${aksen}`} aria-hidden />
+    <div className="surface-card rounded-xl p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={`mt-0.5 text-xl font-semibold tracking-tight ${nilaiCls ?? "text-foreground"}`}>
+      <p className={`mt-1 text-xl font-semibold tabular-nums ${nilaiCls ?? "text-foreground"}`}>
         {nilai}
       </p>
-      {sub && <p className="mt-0.5 text-[11px] text-muted-foreground">{sub}</p>}
+      {sub && <p className="mt-1 text-[11px] text-muted-foreground">{sub}</p>}
     </div>
   );
 }
 
-export function GrafikBox({ judul, children }: { judul: string; children: React.ReactNode }) {
+export function GrafikBox({
+  judul,
+  children,
+  main,
+}: {
+  judul: string;
+  children: React.ReactNode;
+  main?: boolean;
+}) {
   return (
-    <Card className="surface-card rounded-xl p-3.5">
-      <h3 className="mb-2 text-sm font-semibold text-foreground">{judul}</h3>
-      <div className="h-56 w-full">
+    <Card className="surface-card rounded-xl p-4">
+      <h3 className="mb-3 text-sm font-medium text-muted-foreground">{judul}</h3>
+      <div className={`${main ? "h-72" : "h-44"} w-full`}>
         <ResponsiveContainer width="100%" height="100%">
           {children as React.ReactElement}
         </ResponsiveContainer>
@@ -179,37 +182,31 @@ function Dashboard() {
             <Metrik
               label="Total Pembelian"
               nilai={formatRupiah(h?.total_pembelian ?? 0)}
-              aksen="bg-hutang"
             />
             <Metrik
               label="Total Penjualan"
               nilai={formatRupiah(h?.total_penjualan ?? 0)}
-              aksen="bg-primary"
             />
             <Metrik
               label="Total Operasional"
               nilai={formatRupiah(h?.total_operasional ?? 0)}
-              aksen="bg-destructive"
             />
             <Metrik
               label="Laba Bersih"
               nilai={formatRupiah(h?.laba_bersih ?? 0)}
               sub="Penjualan − Pembelian − Operasional"
-              aksen="bg-success"
               nilaiCls={(h?.laba_bersih ?? 0) < 0 ? "text-destructive" : "text-success"}
             />
-            <Metrik label="Total Berat Dibeli" nilai={formatKg(h?.berat_dibeli ?? 0)} aksen="bg-hutang" />
-            <Metrik label="Total Berat Terjual" nilai={formatKg(h?.berat_terjual ?? 0)} aksen="bg-primary" />
+            <Metrik label="Total Berat Dibeli" nilai={formatKg(h?.berat_dibeli ?? 0)} />
+            <Metrik label="Total Berat Terjual" nilai={formatKg(h?.berat_terjual ?? 0)} />
             <Metrik
               label="Nilai Persediaan"
               nilai={formatRupiah(h?.nilai_persediaan ?? 0)}
               sub="Stok tersisa"
-              aksen="bg-warning"
             />
             <Metrik
               label="Nilai Modal Hari Ini"
               nilai={formatRupiah(h?.nilai_modal ?? 0)}
-              aksen="bg-hutang"
             />
           </div>
         </section>
@@ -239,67 +236,55 @@ function Dashboard() {
                 <Metrik
                   label="Omzet Hari Ini"
                   nilai={formatRupiah(s?.omzet_hari_ini ?? 0)}
-                  aksen="bg-primary"
                 />
                 <Metrik
                   label="Laba Hari Ini"
                   nilai={formatRupiah(s?.laba_hari_ini ?? 0)}
-                  aksen="bg-success"
                   nilaiCls={(s?.laba_hari_ini ?? 0) < 0 ? "text-destructive" : "text-success"}
                 />
                 <Metrik
                   label="Total Modal"
                   nilai={formatRupiah(s?.total_modal ?? 0)}
-                  aksen="bg-hutang"
                 />
                 <Metrik
                   label="Total Penjualan"
                   nilai={formatRupiah(s?.total_penjualan ?? 0)}
-                  aksen="bg-primary"
                 />
                 <Metrik
                   label="Total Pengeluaran"
                   nilai={formatRupiah(s?.total_biaya ?? 0)}
-                  aksen="bg-destructive"
                 />
                 <Metrik
                   label="Laba Kotor"
                   nilai={formatRupiah(s?.laba_kotor ?? 0)}
                   sub="Penjualan − Modal"
-                  aksen="bg-success"
                 />
                 <Metrik
                   label="Laba Bersih"
                   nilai={formatRupiah(s?.laba_bersih ?? 0)}
                   sub="Laba kotor − biaya"
-                  aksen="bg-success"
                   nilaiCls={(s?.laba_bersih ?? 0) < 0 ? "text-destructive" : "text-success"}
                 />
                 <Metrik
                   label="Margin"
                   nilai={`${(s?.margin ?? 0).toFixed(1)}%`}
                   sub="Laba bersih ÷ modal"
-                  aksen="bg-warning"
                 />
                 <Metrik
                   label="Saldo Kas"
                   nilai={formatRupiah(s?.saldo_kas ?? 0)}
-                  aksen="bg-primary"
                 />
                 <Metrik
                   label="Hutang ke Supplier"
                   nilai={formatRupiah(s?.hutang ?? 0)}
-                  aksen="bg-hutang"
                 />
                 <Metrik
                   label="Piutang Customer"
                   nilai={formatRupiah(s?.piutang ?? 0)}
-                  aksen="bg-warning"
                 />
                 <Metrik
                   label="Belum Lunas"
                   nilai={`${s?.jml_belum_lunas ?? 0} transaksi`}
-                  aksen="bg-destructive"
                 />
               </div>
             </RincianAngka>
@@ -320,115 +305,109 @@ function Dashboard() {
           </Button>
           <Button asChild className="h-11">
             <Link to="/ai">
-              <Sparkle className="mr-1.5 h-4 w-4" /> Tanya AI
+              <Bot className="mr-1.5 h-4 w-4" /> Tanya AI
             </Link>
           </Button>
         </div>
 
-        <div className="grid gap-3 lg:grid-cols-2">
-          <GrafikBox judul="Grafik Pembelian">
-            <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-              <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
-              <YAxis
-                tickFormatter={singkat}
-                tick={{ fontSize: 11 }}
-                stroke="var(--color-muted-foreground)"
-                width={44}
-              />
-              <Tooltip formatter={(v: number) => formatRupiah(v)} />
-              <Bar dataKey="modal" fill="var(--color-hutang)" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </GrafikBox>
+        <GrafikBox judul="Laba bersih" main>
+          <AreaChart data={chartData}>
+            <CartesianGrid vertical={false} stroke="var(--color-border)" />
+            <XAxis
+              dataKey="label"
+              tick={{ fontSize: 11 }}
+              tickLine={false}
+              axisLine={false}
+              stroke="var(--color-muted-foreground)"
+            />
+            <YAxis
+              tickFormatter={singkat}
+              tick={{ fontSize: 11 }}
+              tickLine={false}
+              axisLine={false}
+              stroke="var(--color-muted-foreground)"
+              width={44}
+            />
+            <Tooltip formatter={(v: number) => formatRupiah(v)} />
+            <Area
+              type="monotone"
+              dataKey="laba_bersih"
+              stroke="var(--color-success)"
+              strokeWidth={2}
+              fill="var(--color-success)"
+              fillOpacity={0.12}
+            />
+          </AreaChart>
+        </GrafikBox>
 
-          <GrafikBox judul="Grafik Penjualan">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <GrafikBox judul="Penjualan">
             <AreaChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-              <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
-              <YAxis
-                tickFormatter={singkat}
-                tick={{ fontSize: 11 }}
-                stroke="var(--color-muted-foreground)"
-                width={44}
-              />
+              <CartesianGrid vertical={false} stroke="var(--color-border)" />
+              <XAxis dataKey="label" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} stroke="var(--color-muted-foreground)" />
+              <YAxis tickFormatter={singkat} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} stroke="var(--color-muted-foreground)" width={40} />
               <Tooltip formatter={(v: number) => formatRupiah(v)} />
               <Area
                 type="monotone"
                 dataKey="penjualan"
                 stroke="var(--color-primary)"
                 fill="var(--color-primary)"
-                fillOpacity={0.18}
+                fillOpacity={0.12}
               />
             </AreaChart>
           </GrafikBox>
 
-          <GrafikBox judul="Grafik Laba Bersih">
-            <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-              <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
-              <YAxis
-                tickFormatter={singkat}
-                tick={{ fontSize: 11 }}
-                stroke="var(--color-muted-foreground)"
-                width={44}
-              />
-              <Tooltip formatter={(v: number) => formatRupiah(v)} />
-              <Line
-                type="monotone"
-                dataKey="laba_bersih"
-                stroke="var(--color-success)"
-                strokeWidth={2}
-                dot={false}
-              />
-            </LineChart>
-          </GrafikBox>
-
-          <GrafikBox judul="Grafik Operasional">
+          <GrafikBox judul="Pembelian (modal)">
             <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-              <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="var(--color-muted-foreground)" />
-              <YAxis
-                tickFormatter={singkat}
-                tick={{ fontSize: 11 }}
-                stroke="var(--color-muted-foreground)"
-                width={44}
-              />
+              <CartesianGrid vertical={false} stroke="var(--color-border)" />
+              <XAxis dataKey="label" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} stroke="var(--color-muted-foreground)" />
+              <YAxis tickFormatter={singkat} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} stroke="var(--color-muted-foreground)" width={40} />
               <Tooltip formatter={(v: number) => formatRupiah(v)} />
-              <Bar dataKey="biaya" fill="var(--color-destructive)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="modal" fill="var(--color-muted-foreground)" radius={[3, 3, 0, 0]} />
             </BarChart>
           </GrafikBox>
 
-          <Card className="surface-card rounded-xl p-3.5">
-            <h3 className="mb-2 text-sm font-semibold text-foreground">Keuntungan per LOT</h3>
-            {lot.length === 0 ? (
-              <p className="py-4 text-center text-sm text-muted-foreground">Belum ada data.</p>
-            ) : (
-              <ul className="space-y-2">
-                {lot.slice(0, 5).map((l) => (
-                  <li key={l.lot} className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-foreground">
-                      {new Date(l.lot).toLocaleDateString("id-ID", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </span>
-                    <span className="text-right">
-                      <span
-                        className={`block font-medium ${l.laba_bersih < 0 ? "text-destructive" : "text-success"}`}
-                      >
-                        {formatRupiah(l.laba_bersih)}
-                      </span>
-                      <span className="block text-[11px] text-muted-foreground">
-                        margin {l.margin.toFixed(1)}%
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
+          <GrafikBox judul="Operasional">
+            <BarChart data={chartData}>
+              <CartesianGrid vertical={false} stroke="var(--color-border)" />
+              <XAxis dataKey="label" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} stroke="var(--color-muted-foreground)" />
+              <YAxis tickFormatter={singkat} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} stroke="var(--color-muted-foreground)" width={40} />
+              <Tooltip formatter={(v: number) => formatRupiah(v)} />
+              <Bar dataKey="biaya" fill="var(--color-destructive)" radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </GrafikBox>
         </div>
+
+        <Card className="surface-card rounded-xl p-4">
+          <h3 className="mb-3 text-sm font-medium text-muted-foreground">Keuntungan per LOT</h3>
+          {lot.length === 0 ? (
+            <p className="py-4 text-center text-sm text-muted-foreground">Belum ada data.</p>
+          ) : (
+            <ul className="space-y-2">
+              {lot.slice(0, 5).map((l) => (
+                <li key={l.lot} className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-foreground">
+                    {new Date(l.lot).toLocaleDateString("id-ID", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                  <span className="text-right">
+                    <span
+                      className={`block font-medium tabular-nums ${l.laba_bersih < 0 ? "text-destructive" : "text-success"}`}
+                    >
+                      {formatRupiah(l.laba_bersih)}
+                    </span>
+                    <span className="block text-[11px] text-muted-foreground tabular-nums">
+                      margin {l.margin.toFixed(1)}%
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
 
         <div className="grid gap-3 lg:grid-cols-3">
           <TopList
